@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: 'Syntropy: a Python package for discrete and continuous information theory.'
+type: software
+authors:
+- given-names: Thomas F.
+  family-names: Varley
+  orcid: https://orcid.org/0000-0002-3317-9882
+repository-code: https://github.com/thosvarley/syntropy
+license: MIT
