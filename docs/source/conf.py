@@ -3,6 +3,7 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import importlib.metadata
 import os
 import sys
 sys.path.insert(0, os.path.abspath('../..'))
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.abspath('../..'))
 project = 'Syntropy'
 copyright = '2025, Thomas F. Varley'
 author = 'Thomas F. Varley'
-release = '0.0.1'
+release = importlib.metadata.version('syntropyx')  # Set in pyproject.toml.
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -25,6 +26,10 @@ extensions = [
     'sphinx.ext.mathjax',        # Math support
     #'sphinx_autodoc_typehints',  # Type hints in docs
 ]
+
+# The neural estimators' dependencies are large and not needed to build the docs,
+# so autodoc replaces them with stand-ins.
+autodoc_mock_imports = ['torch', 'nflows']
 
 templates_path = ['_templates']
 exclude_patterns = []

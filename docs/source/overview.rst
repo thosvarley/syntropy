@@ -21,9 +21,10 @@ grouped into sub-modules:
   entropy decomposition (PED), generalized information decomposition (GID), and
   integrated information decomposition.
 * ``temporal`` — functions for time-series analysis (information rates,
-  Lempel-Ziv complexity).
+  Lempel-Ziv complexity, sample entropy).
 * ``utils`` — basic operations on discrete and Gaussian probability
-  distributions, plus example distributions of theoretical note.
+  distributions. Example distributions of theoretical note are in
+  ``syntropy.discrete.distributions``.
 
 Estimator families
 ------------------
@@ -42,11 +43,33 @@ for your data, rather than transforming the data to fit the estimator:
 * **Mixed** (:mod:`syntropy.mixed`) — mutual information between discrete and
   continuous variables.
 
+Units and conventions
+---------------------
+
+The estimators share function names and, where possible, arguments, but differ
+in a few conventions:
+
+* **Units.** Measures computed from a discrete distribution
+  (:mod:`syntropy.discrete`) are in bits. All other estimators, including the
+  sample-based estimators in :mod:`syntropy.discrete.estimators`, are in nats.
+* **Data layout.** Gaussian, KNN, and mixed estimators take NumPy arrays of shape
+  (variables, samples). Neural estimators take PyTorch tensors of shape
+  (samples, variables).
+* **Return values.** Gaussian functions return the average value, and separate
+  ``local_*`` functions return the local values. Most other functions return the
+  local values together with the average.
+
 Available measures
 ------------------
 
 The table below summarizes which measures are currently implemented for each
-estimator family. A checkmark (✓) indicates the measure is available.
+estimator family. A checkmark (✓) indicates the measure is available, and can be
+imported directly from that estimator's module (e.g.
+``from syntropy.neural import o_information``).
+
+Sample entropy approximates the entropy rate of a time series, but it is a
+measure of complexity rather than an estimator of an information rate, so it is
+listed separately.
 
 .. csv-table:: Available measures by estimator
    :header: "Measure", "Discrete", "Gaussian", "KNN", "Neural", "Mixed"
@@ -56,7 +79,7 @@ estimator family. A checkmark (✓) indicates the measure is available.
    "Conditional entropy", "✓", "✓", "✓", "✓", "✓"
    "Mutual information", "✓", "✓", "✓", "✓", "✓"
    "Conditional mutual information", "✓", "✓", "✓", "✓", ""
-   "Kullback-Leibler divergence", "✓", "✓", "✓", "", ""
+   "Kullback-Leibler divergence", "✓", "✓", "✓", "✓", ""
    "Total correlation", "✓", "✓", "✓", "✓", ""
    "Dual total correlation", "✓", "✓", "✓", "✓", ""
    "O-information", "✓", "✓", "✓", "✓", ""
@@ -67,7 +90,8 @@ estimator family. A checkmark (✓) indicates the measure is available.
    "Partial entropy decomposition", "✓", "✓", "", "", ""
    "Generalized information decomposition", "✓", "✓", "", "", ""
    "Integrated (Φ) information decomposition", "✓", "✓", "", "", ""
-   "Information rates", "✓", "✓", "✓", "", ""
+   "Information rates", "✓", "✓", "", "", ""
+   "Sample entropy", "", "", "✓", "", ""
    "Connected information", "✓", "", "", "", ""
    "α-synergy decomposition", "✓", "", "", "", ""
    "I_dep decomposition", "", "✓", "", "", ""

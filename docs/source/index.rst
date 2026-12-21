@@ -12,7 +12,7 @@ Syntropy documentation
 ======================
 
 **Syntropy** is a Python library for multivariate information theoretic analysis of discrete and continuous data.
-It provides efficient implementations of a large variety of information measures, from basic functions like the Shannon entropy, mutual information, and Kullback-Leibler divergence, to modern constructs like the partial information decomposition, higher-order measures (e.g. the O-information), and information rates for time series data.
+It provides implementations of a large variety of information measures, from basic functions like the Shannon entropy, mutual information, and Kullback-Leibler divergence, to modern constructs like the partial information decomposition, higher-order measures (e.g. the O-information), and information rates for time series data.
 
 Examples
 --------
@@ -130,7 +130,7 @@ Examples
    # this uses the same Gaussian data as above 
    # to allow comparability
    from syntropy.knn import mutual_information, o_information, kullback_leibler_divergence 
-   # Note that there is no KNN-based or PID.
+   # Note that there is no KNN-based PID.
    
    data = data[:,:100_000] # Reducing the number of data points.
    

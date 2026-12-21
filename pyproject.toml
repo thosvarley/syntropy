@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "syntropyx"
-version = "0.0.2"
+version = "1.1.0"
 authors = [
   { name="Thomas F. Varley", email="tfvarley@uvm.edu" },
 ]
@@ -15,7 +15,7 @@ description = "A package for multivariate information theory on discrete and con
 readme = "README.md"
 requires-python = ">=3.9"
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Information Analysis",
@@ -53,7 +53,7 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/thosvarley/syntropy"
 Repository = "https://github.com/thosvarley/syntropy"
-Documentation = "https://syntropyx.readthedocs.io"
+Documentation = "https://syntropy.readthedocs.io"
 Issues = "https://github.com/thosvarley/syntropy/issues"
 
 [tool.hatch.build.targets.wheel]

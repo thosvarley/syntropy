@@ -5,9 +5,9 @@
 [![Documentation](https://readthedocs.org/projects/syntropy/badge/?version=latest)](https://syntropy.readthedocs.io/en/latest/)
 ![Tests](https://github.com/thosvarley/syntropy/actions/workflows/test.yml/badge.svg)
 
-**Syntropy** is a Python library for multivariate information-theoretic analysis of discrete and continuous data. It provides efficient implementations of information measures ranging from basic quantities like entropy and mutual information to modern constructs like the partial information decomposition, O-information, and information rates for time series.
+**Syntropy** is a Python library for multivariate information-theoretic analysis of discrete and continuous data. It provides implementations of information measures ranging from basic quantities like entropy and mutual information to modern constructs like the partial information decomposition, O-information, and information rates for time series.
 
-The goal of Syntropy is to be the "Networkx" of information theory. In the same that Networkx made network science available to scientists across disciplines, Syntropy aims to make information theory equally accessible. 
+The goal of Syntropy is to be the "NetworkX" of information theory. In the same way that NetworkX made network science available to scientists across disciplines, Syntropy aims to make information theory equally accessible. 
 
 ## Features
 
@@ -16,7 +16,7 @@ The goal of Syntropy is to be the "Networkx" of information theory. In the same 
 - **Higher-order information**: Total correlation, dual total correlation, O-information, S-information
 - **Information decomposition**: Discrete and continuous partial information decomposition (PID), partial entropy decomposition (PED), generalized information decomposition (GID), and more. Multiple redundancy functions for each class. 
 - **Time series**: Information rates, Lempel-Ziv complexity, sample entropy.
-- **Consistent API**: Same interface across all estimator types
+- **Similar API**: The same function names and index arguments across estimators where possible. Discrete measures are in bits; all others (including `syntropy.discrete.estimators`) are in nats.
 
 ## Installation
 
@@ -31,6 +31,11 @@ import syntropy
 
 > [!IMPORTANT]
 > The package is `syntropyx` on PyPI because `syntropy` was already taken. The `x` is just a workaround—the actual library is called Syntropy.
+
+The neural (normalizing-flow) estimators need PyTorch and nflows, which are not installed by default:
+```bash
+pip install "syntropyx[neural]"
+```
 
 For development:
 ```bash
@@ -108,7 +113,7 @@ print(f"I(X ; Y) = {mi:.3f} nats")
 
 ### Neural Estimator
 
-For complex, high-dimensional distributions using normalizing flows:
+For complex, high-dimensional distributions using normalizing flows (requires `pip install "syntropyx[neural]"`):
 
 ```python
 import torch
@@ -169,7 +174,8 @@ ptw, mi = mutual_information(
 | Partial Entropy Decomp. | x | x | | |
 | Generalized Info. Decomp. | x | x | | |
 | Integrated ($\Phi$) Info. Decomp. | x | x | | |
-| Information Rates | x | x | x | |
+| Information Rates | x | x | | |
+| Sample Entropy | | | x | |
 | Connected Information | x | | | |
 | $\alpha$-Synergy Decomp. | x | | | |
 | I_dep Decomp. | | x | | |
