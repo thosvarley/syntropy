@@ -89,5 +89,9 @@ venv.bak/
 *~
 
 # In development 
-syntropy/discrete/corrections.py
+syntropy/ordinal/
+tests/test_ordinal.py
+tests/test_ordinal.py.backup
 
+review.txt
+response_to_reviewers.txt

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +30,31 @@ jobs:
 
       - name: Run test suite
         run: pytest --cov=syntropy --cov-report=term-missing
+
+  # The neural estimators need torch and nflows, which the job above does not
+  # install, so it skips their tests.
+  test-neural:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install package with the neural estimators
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,neural]"
+
+      - name: Check that the neural estimators can be imported
+        run: python -c "import syntropy.neural"
+
+      # --runslow adds the tests that train flows fully and compare the
+      # estimates with analytic values.
+      - name: Run neural tests
+        run: pytest --runslow tests/test_neural.py tests/test_neural_utils.py tests/test_documented_measures.py tests/test_imports.py
