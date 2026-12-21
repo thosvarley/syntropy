@@ -4,7 +4,7 @@ from scipy.spatial import cKDTree
 
 
 def build_tree_and_get_distances(
-    data: NDArray[np.floating], k: int, p: float = np.inf
+    data: NDArray[np.floating], k: int
 ) -> tuple[cKDTree, NDArray[np.floating], NDArray[np.integer]]:
     """
     Builds the KNN tree and returns the indices and distances between each point and it's k-nearest neighbors.
@@ -30,7 +30,7 @@ def build_tree_and_get_distances(
 
     distances: NDArray[np.floating]
     indices: NDArray[np.integer]
-    distances, indices = tree.query(data.T, k=k + 1, p=p)
+    distances, indices = tree.query(data.T, k=k + 1, p=np.inf)
 
     return tree, distances, indices
 
@@ -40,11 +40,10 @@ def get_counts_from_tree(
     data: NDArray[np.floating],
     eps: NDArray[np.floating],
     strict: bool = True,
-    p: float = np.inf,
 ) -> NDArray[np.integer]:
     """
     Counts, for each point in data, how many other points fall within a
-    given radius, using a pre-built KD-tree.
+    given radius (using the Chebyshev norm), using a pre-built KD-tree.
 
     Parameters
     ----------
@@ -60,10 +59,6 @@ def get_counts_from_tree(
         distance eps are excluded. Used to implement a strict "<" rather
         than "<=" neighbor count, as required by the KSG-style estimators.
         The default is True.
-    p : float
-        The order of the norm to use in the neighbor search. If p = 2,
-        the norm is Euclidean. If p = np.inf, the norm is Chebyshev.
-        The default is np.inf.
 
     Returns
     -------
@@ -78,7 +73,7 @@ def get_counts_from_tree(
         eps_ = eps
     counts: NDArray[np.integer] = np.array(
         [
-            tree.query_ball_point(x_i, eps_i, return_length=True, p=p) - 1
+            tree.query_ball_point(x_i, eps_i, return_length=True, p=np.inf) - 1
             for x_i, eps_i in zip(data.T, eps_)
         ]
     )

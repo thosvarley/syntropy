@@ -35,30 +35,24 @@ def test_build_tree_and_get_distances_matches_scipy_directly():
     data = rng.normal(size=(3, 50))
     k = 4
 
-    _, distances, indices = build_tree_and_get_distances(data, k=k, p=2)
+    _, distances, indices = build_tree_and_get_distances(data, k=k)
 
     ref_tree = cKDTree(data.T)
-    ref_distances, ref_indices = ref_tree.query(data.T, k=k + 1, p=2)
+    ref_distances, ref_indices = ref_tree.query(data.T, k=k + 1, p=np.inf)
 
     assert np.allclose(distances, ref_distances, atol=pytest_abs)
     assert np.array_equal(indices, ref_indices)
 
 
-def test_norm_order_affects_both_functions():
+def test_both_functions_use_chebyshev_norm():
     # (0, 0) and (3, 4): Euclidean distance is 5, Chebyshev distance is 4.
     data = np.array([[0.0, 3.0], [0.0, 4.0]])
 
-    _, dist_euclidean, _ = build_tree_and_get_distances(data, k=1, p=2)
-    _, dist_chebyshev, _ = build_tree_and_get_distances(data, k=1, p=np.inf)
-    assert dist_euclidean[0, -1] == pytest.approx(5.0, abs=pytest_abs)
-    assert dist_chebyshev[0, -1] == pytest.approx(4.0, abs=pytest_abs)
+    tree, distances, _ = build_tree_and_get_distances(data, k=1)
+    assert distances[0, -1] == pytest.approx(4.0, abs=pytest_abs)
 
-    tree = cKDTree(data.T)
-    eps = np.full(2, 4.5)
-    counts_euclidean = get_counts_from_tree(tree, data, eps, p=2)
-    counts_chebyshev = get_counts_from_tree(tree, data, eps, p=np.inf)
-    assert counts_euclidean[0] == 0  # 5.0 > 4.5, excluded
-    assert counts_chebyshev[0] == 1  # 4.0 < 4.5, included
+    counts = get_counts_from_tree(tree, data, eps=np.full(2, 4.5))
+    assert np.array_equal(counts, [1, 1])  # 4.0 < 4.5, included
 
 
 def test_get_counts_from_tree_hand_computed():
