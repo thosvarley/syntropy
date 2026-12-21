@@ -580,6 +580,20 @@ class TestLeadLagMIR:
 # ---------------------------------------------------------------------------
 
 
+def manual_local_tc(data, cov, idxs):
+    """sum_i h(x_i) - h(x), with every density taken from cov."""
+    idxs = list(idxs)
+    mean = data[idxs, :].mean(axis=1)
+    whole = -stats.multivariate_normal.logpdf(
+        data[idxs, :].T, mean=mean, cov=cov[np.ix_(idxs, idxs)]
+    )
+    sum_parts = sum(
+        -stats.norm.logpdf(data[i, :], loc=m, scale=np.sqrt(cov[i, i]))
+        for i, m in zip(idxs, mean)
+    )
+    return sum_parts - whole
+
+
 class TestLocalMultivariateMeasures:
     idxs = (0, 1, 2, 3)
 
@@ -589,13 +603,8 @@ class TestLocalMultivariateMeasures:
             mi.total_correlation(cov, self.idxs), abs=pytest_abs
         )
 
-        # tc(x) = sum_i h(x_i) - h(x), reconstructed independently from
-        # local_differential_entropy rather than calling the function itself.
-        whole = shannon.local_differential_entropy(data, cov, idxs=self.idxs)
-        sum_parts = sum(
-            shannon.local_differential_entropy(data[i, :]) for i in self.idxs
-        )
-        assert np.allclose(ltc, sum_parts - whole, atol=1e-9)
+        # tc(x) = sum_i h(x_i) - h(x), reconstructed independently with scipy.
+        assert np.allclose(ltc, manual_local_tc(data, cov, self.idxs), atol=1e-9)
 
     def test_local_s_dtc_o_information(self):
         ltc = mi.local_total_correlation(data, cov=cov, idxs=self.idxs)
@@ -670,3 +679,72 @@ class TestLocalConditionalMeasures:
         )
         lmi_x_z = shannon.local_mutual_information(self.idxs_x, self.idxs_z, data, cov=cov)
         assert np.allclose(lcmi, lmi_x_yz - lmi_x_z, atol=1e-9)
+
+
+class TestLocalMeasuresWithGivenCovariance:
+    """
+    The local measures must use the covariance matrix they are given, also when
+    it is not the covariance of the data (e.g. a known or regularized one).
+    """
+
+    rng = np.random.default_rng(0)
+    corr = np.array([[1.0, 0.6, 0.5], [0.6, 1.0, -0.1], [0.5, -0.1, 1.0]])
+    cov = corr * np.outer([1.0, 2.0, 0.5], [1.0, 2.0, 0.5])
+    data = rng.multivariate_normal(np.zeros(3), cov, size=200).T
+
+    def test_independent_covariance_gives_zero(self):
+        # With a diagonal covariance the joint density factorizes exactly, so
+        # every local value is zero, whatever the data.
+        cov = np.diag([4.0, 9.0, 0.25])
+        for f in (
+            mi.local_total_correlation,
+            mi.local_dual_total_correlation,
+            mi.local_s_information,
+            mi.local_o_information,
+        ):
+            assert np.allclose(f(self.data, cov=cov), 0.0, atol=1e-9), f.__name__
+
+    @pytest.mark.parametrize("idxs", [(0, 1, 2), (2, 0), (1, 2)])
+    def test_matches_manual(self, idxs):
+        ltc = mi.local_total_correlation(self.data, cov=self.cov, idxs=idxs)
+        assert np.allclose(ltc, manual_local_tc(self.data, self.cov, idxs), atol=1e-9)
+
+    def test_two_variables_equal_local_mutual_information(self):
+        ltc = mi.local_total_correlation(self.data, cov=self.cov, idxs=(0, 1))
+        lmi = shannon.local_mutual_information(
+            idxs_x=(0,), idxs_y=(1,), data=self.data, cov=self.cov
+        )
+        assert np.allclose(ltc, lmi, atol=1e-9)
+
+
+class TestTotalCorrelationSubsets:
+    """
+    total_correlation must respect idxs for covariance matrices whose diagonal
+    is not all ones, where it first converts to a correlation matrix.
+    """
+
+    scales = np.array([1.0, 2.0, 0.5, 3.0])
+    corr = np.array(
+        [
+            [1.0, 0.6, 0.5, 0.1],
+            [0.6, 1.0, -0.1, 0.2],
+            [0.5, -0.1, 1.0, 0.3],
+            [0.1, 0.2, 0.3, 1.0],
+        ]
+    )
+    cov = corr * np.outer(scales, scales)
+
+    @pytest.mark.parametrize("idxs", [(0, 1), (1, 3), (0, 2, 3), (3, 0, 2)])
+    def test_matches_entropies(self, idxs):
+        expected = sum(
+            shannon.differential_entropy(self.cov, idxs=(i,)) for i in idxs
+        ) - shannon.differential_entropy(self.cov, idxs=idxs)
+        assert mi.total_correlation(self.cov, idxs=idxs) == pytest.approx(
+            expected, abs=pytest_abs
+        )
+
+    def test_tse_complexity_is_scale_invariant(self):
+        # TSE is built from subset TCs, so rescaling variables cannot change it.
+        assert mi.tse_complexity(num_samples=100, cov=self.cov) == pytest.approx(
+            mi.tse_complexity(num_samples=100, cov=self.corr), abs=pytest_abs
+        )
