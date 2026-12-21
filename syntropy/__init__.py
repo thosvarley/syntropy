@@ -45,11 +45,12 @@ def __getattr__(name: str) -> object:
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
+# `neural` is left out, because `from syntropy import *` would then try to import
+# it, and fail if the optional dependencies are not installed.
 __all__ = [
     "discrete",
     "gaussian",
     "knn",
-    "neural",
     "mixed",
     "lattices",
     # "ordinal",

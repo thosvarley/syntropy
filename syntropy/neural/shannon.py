@@ -102,10 +102,9 @@ def conditional_entropy(
 
 
     """
-    flow_kwargs = flow_kwargs or {}
+    # Build a new dict, so that the caller's flow_kwargs is not modified.
+    flow_kwargs = {**(flow_kwargs or {}), "dim_context": len(idxs_y)}
     train_kwargs = train_kwargs or {}
-
-    flow_kwargs["dim_context"] = len(idxs_y)
 
     # initialize the flow
     dim: int = len(idxs_x)

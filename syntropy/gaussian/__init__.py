@@ -22,6 +22,8 @@ from .multivariate_mi import (
     o_information,
     tse_complexity,
     description_complexity,
+    local_co_information,
+    co_information,
 )
 
 from .decompositions import (
@@ -63,6 +65,8 @@ __all__ = [
     "o_information",
     "tse_complexity",
     "description_complexity",
+    "local_co_information",
+    "co_information",
     "partial_entropy_decomposition",
     "partial_information_decomposition",
     "generalized_information_decomposition",
