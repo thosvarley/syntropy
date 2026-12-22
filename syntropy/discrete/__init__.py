@@ -25,6 +25,12 @@ from .decompositions import (
     representational_complexity,
 )
 
+from .alpha_synergy import (
+    partial_entropy_spectra,
+    partial_total_correlation_spectra,
+    partial_information_spectra,
+)
+
 from .temporal import (
     lempel_ziv_complexity,
     lempel_ziv_mutual_information,
@@ -51,6 +57,9 @@ __all__ = [
     "generalized_information_decomposition",
     "integrated_information_decomposition",
     "representational_complexity",
+    "partial_entropy_spectra",
+    "partial_total_correlation_spectra",
+    "partial_information_spectra",
     "lempel_ziv_complexity",
     "lempel_ziv_mutual_information",
     "lempel_ziv_total_correlation",

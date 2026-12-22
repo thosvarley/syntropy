@@ -130,7 +130,7 @@ For the data generated above, ``mi`` is approximately ``0.05`` nats (the KNN est
 Neural estimators
 -----------------
 
-The neural estimators use normalizing flows to estimate information-theoretic quantities for continuous random variables. They require PyTorch tensors as input and use the `nflows` library under the hood.
+The neural estimators use normalizing flows to estimate information-theoretic quantities for continuous random variables. They require PyTorch tensors as input and use the `nflows` library under the hood. They are an optional extra, installed with ``pip install "syntropyx[neural]"`` (see :doc:`installation`).
 
 .. code-block:: python
 
@@ -159,6 +159,13 @@ The neural estimators use normalizing flows to estimate information-theoretic qu
    )
 
 The neural estimators return both pointwise (local) values as a tensor and the average value as a float. You can also pass separate test data using the ``data_test`` parameter for out-of-sample evaluation.
+
+.. note::
+
+   Training is random, and occasionally a flow trains badly, which can noticeably
+   change the estimate. This matters most for the higher-order measures, which
+   combine several flows. We recommend repeating the estimate a few times and
+   checking that the results agree.
 
 For multivariate measures like total correlation and O-information:
 
@@ -219,7 +226,7 @@ The default hyperparameters work reasonably well for most cases, but may need tu
 Mixed estimators 
 ----------------
 
-Mixed estimators estimate the entropy or mutual information between a discrete and continuous random variable (or set of random variables). Currently, a Gaussian estimator is used for the continuous entropies, although a KNN-based alternative will also be introduced. 
+Mixed estimators estimate the entropy or mutual information between a discrete and continuous random variable (or set of random variables). By default, a Gaussian estimator is used for the continuous entropies. For non-Gaussian data, pass ``continuous_estimator="knn"`` to use a KNN-based estimator instead. 
    
 .. code-block:: python
 

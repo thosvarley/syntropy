@@ -53,13 +53,15 @@ def local_total_correlation(
 
     """
 
-    N: int = len(idxs) if idxs is not None else data.shape[0]
-    whole = local_differential_entropy(data=data, cov=cov, idxs=idxs)
+    idxs_: tuple[int, ...] = check_idxs(idxs, data)
+    cov_: NDArray[np.floating] = check_cov(cov, data)
 
+    whole = local_differential_entropy(data=data, cov=cov_, idxs=idxs_)
+
+    # The marginal entropies use the variances in cov_, like the joint entropy.
     sum_parts = np.zeros_like(whole)
-    for i in range(N):
-        idx = idxs[i] if idxs is not None else i
-        sum_parts += local_differential_entropy(data[idx, :])
+    for idx in idxs_:
+        sum_parts += local_differential_entropy(data=data, cov=cov_, idxs=(idx,))
 
     return sum_parts - whole
 
@@ -123,7 +125,7 @@ def total_correlation(
     # 1s along the diagonal (a correlation matrix).
     if False in np.isclose(cov_.diagonal(), 1):
         # Converting to a correlation/coherence matrix.
-        corr = covariance_to_correlation(cov)
+        corr = covariance_to_correlation(cov_)
     else:
         corr = cov_.copy()
 

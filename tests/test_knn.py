@@ -36,6 +36,29 @@ def test_kozachenko():
     assert pytest.approx(h, pytest_abs) == 4.752310791249405
 
 
+def test_conditional_entropy_by_hand():
+    # x and y are identical and evenly spaced, so every nearest neighbor is at
+    # distance 1 and no other point is strictly closer. The digammas cancel,
+    # leaving log(2).
+    ptw, h = knn.conditional_entropy(idxs_x=(0,), idxs_y=(1,), k=1, data=data)
+    assert h == pytest.approx(np.log(2), abs=pytest_abs)
+    assert ptw.shape == (1, data.shape[1])
+    assert ptw.mean() == pytest.approx(h, abs=pytest_abs)
+
+
+@pytest.mark.parametrize(
+    "idxs_x, idxs_y", [((0,), (1,)), ((0,), (2, 1)), ((2, 0), (1,))]
+)
+def test_conditional_entropy_matches_gaussian(idxs_x, idxs_y):
+    rng = np.random.default_rng(SEED)
+    cov = np.array([[1.0, 0.6, 0.5], [0.6, 1.0, -0.1], [0.5, -0.1, 1.0]])
+    samples = rng.multivariate_normal(np.zeros(3), cov, size=10_000).T
+
+    _, h = knn.conditional_entropy(idxs_x=idxs_x, idxs_y=idxs_y, k=5, data=samples)
+    analytic = gaussian.conditional_entropy(idxs_x=idxs_x, idxs_y=idxs_y, cov=cov)
+    assert h == pytest.approx(analytic, abs=5e-2)
+
+
 def test_mutual_information():
     mi_1 = knn.mutual_information(
         idxs_x=(0,), idxs_y=(1,), k=1, data=data, algorithm=1

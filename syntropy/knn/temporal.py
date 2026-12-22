@@ -13,7 +13,6 @@ def sample_entropy(
     m: int = 2,
     r: float = 0.2,
     normalize_r: bool = True,
-    norm: float = np.inf,
 ) -> float:
     """
     Computes the Sample Entropy of a univariate time series.
@@ -34,14 +33,11 @@ def sample_entropy(
         The embedding dimension.
         The default value is 2.
     r : float
-        The radius within which to count matching templates.
+        The radius (in the Chebyshev norm) within which to count matching templates.
         The default value of 0.2.
     normalize_r : bool
         Whether to normalize r by the standard deviation of the data.
         The default value is True.
-    norm : float
-        The norm to use when computing the distance between templates.
-        The default value is np.inf (the Chebyshev or max-norm)
 
     Returns
     -------
@@ -68,8 +64,8 @@ def sample_entropy(
     if normalize_r:
         r *= np.std(series)
 
-    counts_small: int = tree_small.count_neighbors(tree_small, r, p=norm) - N
-    counts_big: int = tree_big.count_neighbors(tree_big, r, p=norm) - N
+    counts_small: int = tree_small.count_neighbors(tree_small, r, p=np.inf) - N
+    counts_big: int = tree_big.count_neighbors(tree_big, r, p=np.inf) - N
 
     if counts_big == 0:
         return np.inf
@@ -82,7 +78,6 @@ def cross_sample_entropy(
     data: NDArray[np.floating],
     m: int = 2,
     r: float = 0.2,
-    norm: float = np.inf,
 ) -> float:
     """
     Computes the cross-sample entropy between two time series. 
@@ -103,11 +98,8 @@ def cross_sample_entropy(
         The embedding dimension.
         The default value is 2.
     r : float
-        The radius within which to count matching templates.
+        The radius (in the Chebyshev norm) within which to count matching templates.
         The default value of 0.2.
-    norm : float
-        The norm to use when computing the distance between templates.
-        The default value is np.inf (the Chebyshev or max-norm)
         
     Returns
     -------
@@ -139,8 +131,8 @@ def cross_sample_entropy(
     tree_y_small: cKDTree = cKDTree(embed_y_small)
     tree_y_big: cKDTree = cKDTree(embed_y_big)
 
-    B = tree_x_small.count_neighbors(tree_y_small, r, p=norm)
-    A = tree_x_big.count_neighbors(tree_y_big, r, p=norm)
+    B = tree_x_small.count_neighbors(tree_y_small, r, p=np.inf)
+    A = tree_x_big.count_neighbors(tree_y_big, r, p=np.inf)
 
     if A == 0:
         return np.inf

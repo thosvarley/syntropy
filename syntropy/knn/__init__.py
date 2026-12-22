@@ -1,5 +1,6 @@
 from .shannon import (
     differential_entropy,
+    conditional_entropy,
     mutual_information,
     conditional_mutual_information,
     kullback_leibler_divergence
@@ -19,6 +20,7 @@ from .temporal import (
 
 __all__ = [
     "differential_entropy",
+    "conditional_entropy",
     "mutual_information",
     "conditional_mutual_information",
     "kullback_leibler_divergence",

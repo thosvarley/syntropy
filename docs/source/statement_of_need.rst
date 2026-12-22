@@ -7,26 +7,30 @@ developmental biology, economics, sociology, and beyond. Despite this broad
 reach, the software landscape remains fragmented: most existing packages are
 restricted to a single subset of analyses or a single type of data.
 
-For example, the `DIT <https://github.com/dit/dit>`_ package is specific to
-discrete information theory and uses a customized distribution object. The
-`IDTxl <https://github.com/pwollstadt/IDTxl>`_ and
-`JIDT <https://github.com/jlizier/jidt>`_ packages implement several classes of
-estimators, but are focused specifically on information dynamics and time-series
-analysis.
+The `DIT <https://github.com/dit/dit>`_ package is a comprehensive library for
+discrete information theory, including many redundancy functions for the partial
+information decomposition (PID) and, in recent versions, the partial entropy
+decomposition (PED), generalized information decomposition (GID), integrated
+information decomposition, and alpha-synergy decomposition. It focuses on
+discrete random variables, however, and uses a customized distribution object.
+The `JIDT <https://github.com/jlizier/jidt>`_ and
+`IDTxl <https://github.com/pwollstadt/IDTxl>`_ packages support both discrete
+and continuous data, but focus on information dynamics and time-series analysis;
+JIDT also includes the O-information and S-information, and IDTxl includes a PID
+for discrete data. For continuous data, the
+`HOI <https://github.com/brainets/hoi>`_ toolbox estimates higher-order measures
+such as the O-information, as well as redundancy, synergy, and a pairwise
+integrated information decomposition based on the minimum mutual information,
+and the
+`gpid <https://github.com/praveenv253/gpid>`_ package computes several PIDs for
+Gaussian random variables.
 
-Multivariate information decomposition in particular is an outstanding gap. DIT
-and IDTxl have limited support for the partial information decomposition (PID) of
-discrete random variables, but no other package also implements:
-
-* the PID for **continuous, Gaussian** random variables,
-* the **partial entropy decomposition** (PED),
-* the **generalized information decomposition** (GID), or
-* the **alpha-synergy decomposition**.
-
-Several other classes of analysis included in Syntropy are likewise absent from
-other primary packages, including spectral estimators for Gaussian
-autoregressive processes and Lempel-Ziv estimators for discrete dynamical
-processes.
+Syntropy brings these families of analysis together in one library, with the
+same function names and similar arguments across estimators. In particular, the PID, PED, GID, and integrated
+information decomposition are all available for both discrete and Gaussian random
+variables, so that the same analysis can be applied to different types of data.
+Syntropy also includes spectral estimators of information rates for Gaussian
+processes, and Lempel-Ziv estimators for discrete dynamical processes.
 
 The goal of Syntropy is to provide an accessible, easy-to-use API for scientists
 who want to apply information-theoretic analyses to arbitrary datasets. It takes

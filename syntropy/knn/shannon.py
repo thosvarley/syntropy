@@ -12,7 +12,7 @@ def differential_entropy(
     data: NDArray[np.floating],
     k: int,
     idxs: tuple[int, ...] | None = None,
-    p: float = np.inf,
+    *,
     noise_level: float = 0.0,
     seed: int = 0,
 ) -> tuple[NDArray[np.floating], float]:
@@ -20,7 +20,10 @@ def differential_entropy(
     Computes the differential entropy using the Kozachenko-Leoneko estimator.
 
     .. math::
-        \hat{H}(X) = -\psi(k)+\psi(N) + (1/N)\sum_{i=1}^{N}\log d_i
+        \hat{H}(X) = -\psi(k) + \psi(N) + \frac{d}{N}\sum_{i=1}^{N}\log 2\epsilon_i
+
+    where :math:`\epsilon_i` is the distance from point i to its k-th neighbor
+    under the Chebyshev norm, and d is the number of variables.
 
     Parameters
     ----------
@@ -32,10 +35,6 @@ def differential_entropy(
         Indices of channels to use.
         If None, all channels are used.
         The default is None.
-    p : float
-        The order of the norm to use in the nearest neighbor lookup.
-        If p = 2, the norm is Euclidean. If p = np.inf, the norm is Chebyshev.
-        The default is np.inf.
     noise_level : float
         The standard deviation  of the noise to add to the data.
         The default is 0.0
@@ -79,10 +78,77 @@ def differential_entropy(
         rng: np.random.Generator = np.random.default_rng(seed)
         data_idxs += rng.standard_normal(data_idxs.shape) * noise_level
 
-    _, distances, _ = build_tree_and_get_distances(data_idxs, k=k, p=p)
+    _, distances, _ = build_tree_and_get_distances(data_idxs, k=k)
 
     ptw: NDArray[np.floating] = np.zeros((1, N))
     ptw[0, :] += -psi_k + psi_N + d * np.log(2 * distances[:, -1])
+
+    return ptw, ptw.mean()
+
+
+def conditional_entropy(
+    idxs_x: tuple[int, ...],
+    idxs_y: tuple[int, ...],
+    k: int,
+    data: NDArray[np.floating],
+) -> tuple[NDArray[np.floating], float]:
+    r"""
+    Computes the conditional differential entropy H(X|Y) = H(X,Y) - H(Y), using
+    the approach of Kraskov et al., (2004): H(Y) is estimated with the same
+    neighborhoods as H(X,Y), so that much of the bias cancels.
+
+    .. math::
+        \hat{H}(X|Y) = -\psi(k) + \langle \psi(n_y+1) + d_x\log(2\epsilon) \rangle
+
+    where :math:`\epsilon` is the distance from each point to its k-th neighbor
+    in the joint space, :math:`n_y` is the number of other points strictly within
+    that distance in the space of Y, and :math:`d_x` is the dimension of X.
+
+    Distances are computed with the Chebyshev norm. The variables should be on
+    comparable scales (e.g. z-scored): if one has a much larger variance than
+    the others, it dominates the joint distances and biases the estimate.
+
+    Parameters
+    ----------
+    idxs_x : tuple[int, ...]
+        Indices of the x-variable.
+    idxs_y : tuple[int, ...]
+        Indices of the conditioning variable y.
+    k : int
+        Number of nearest neighbors
+    data : NDArray[np.floating]
+        Numpy array of shape (n_variables, n_samples)
+
+    Returns
+    -------
+    NDArray[np.floating]
+        The local conditional entropy for each sample.
+    float
+        The expected conditional entropy over all samples
+
+    References
+    ----------
+    Kozachenko, L. F., & Leonenko, N. N. (1987).
+    Sample Estimate of the Entropy of a Random Vector.
+    Problems of Information Transmission, 23(2), 9.
+
+    Kraskov, A., Stögbauer, H., & Grassberger, P. (2004).
+    Estimating mutual information.
+    Physical Review E, 69(6), 066138.
+    https://doi.org/10.1103/PhysRevE.69.066138
+
+    """
+
+    N: int = data.shape[1]
+
+    _, distances, _ = build_tree_and_get_distances(data[idxs_x + idxs_y, :], k=k)
+    eps: NDArray[np.floating] = distances[:, -1]
+
+    tree, _, _ = build_tree_and_get_distances(data[idxs_y, :], k=k)
+    counts: NDArray[np.integer] = get_counts_from_tree(tree, data[idxs_y, :], eps)
+
+    ptw: NDArray[np.floating] = np.full((1, N), -digamma(k))
+    ptw[0, :] += digamma(counts + 1) + len(idxs_x) * np.log(2 * eps)
 
     return ptw, ptw.mean()
 
@@ -93,7 +159,6 @@ def mutual_information(
     k: int,
     data: NDArray[np.floating],
     algorithm: int = 1,
-    p: float = np.inf,
 ) -> tuple[NDArray[np.floating], float]:
     """
     A wrapper function for the two KSG mutual information functions.
@@ -129,9 +194,9 @@ def mutual_information(
     assert algorithm in {1, 2}, "Algorithm must be 1 or 2."
 
     if algorithm == 1:
-        return mutual_information_1(idxs_x=idxs_x, idxs_y=idxs_y, k=k, data=data, p=p)
+        return mutual_information_1(idxs_x=idxs_x, idxs_y=idxs_y, k=k, data=data)
     else:
-        return mutual_information_2(idxs_x=idxs_x, idxs_y=idxs_y, k=k, data=data, p=p)
+        return mutual_information_2(idxs_x=idxs_x, idxs_y=idxs_y, k=k, data=data)
 
 
 def mutual_information_1(
@@ -139,7 +204,6 @@ def mutual_information_1(
     idxs_y: tuple[int, ...],
     k: int,
     data: NDArray[np.floating],
-    p: float = np.inf,
 ) -> tuple[NDArray[np.floating], float]:
     r"""
     Computes the Kraskov, Stogbauer, Grassberger estimate of the bivariate mutual information
@@ -189,7 +253,7 @@ def mutual_information_1(
     for idxs in (idxs_x, idxs_y):
         tree, _, _ = build_tree_and_get_distances(data[idxs, :], k=k)
         counts: NDArray[np.integer] = get_counts_from_tree(
-            tree, data[idxs, :], distances[:, -1], p=p
+            tree, data[idxs, :], distances[:, -1]
         )
         ptw[0, :] -= digamma(counts + 1)
 
@@ -201,7 +265,6 @@ def mutual_information_2(
     idxs_y: tuple[int, ...],
     k: int,
     data: NDArray[np.floating],
-    p: float = np.inf,
 ) -> tuple[NDArray[np.floating], float]:
     r"""
     Computes the Kraskov, Stogbauer, Grassberger estimate of the bivariate mutual information
@@ -244,7 +307,7 @@ def mutual_information_2(
     psi_k: float = digamma(k)
     psi_N: float = digamma(N)
 
-    _, distances, indices = build_tree_and_get_distances(data[idxs_xy, :], k=k, p=p)
+    _, distances, indices = build_tree_and_get_distances(data[idxs_xy, :], k=k)
     neighbors: NDArray[np.integer] = indices[:, 1:]
 
     ptw: NDArray[np.floating] = np.full((1, N), psi_k - (1 / k) + psi_N)
@@ -254,12 +317,12 @@ def mutual_information_2(
 
         for j in range(k):
             norm: NDArray[np.floating] = np.linalg.norm(
-                data_idx - data_idx[neighbors[:, j]], ord=p, axis=1
+                data_idx - data_idx[neighbors[:, j]], ord=np.inf, axis=1
             )
             eps = np.maximum(norm, eps)
 
-        tree, distances, _ = build_tree_and_get_distances(data_idx.T, k=k, p=p)
-        counts = get_counts_from_tree(tree, data_idx.T, eps, strict=False, p=p)
+        tree, distances, _ = build_tree_and_get_distances(data_idx.T, k=k)
+        counts = get_counts_from_tree(tree, data_idx.T, eps, strict=False)
         ptw[0, :] -= digamma(counts)
 
     return ptw, ptw.mean()
@@ -271,7 +334,6 @@ def conditional_mutual_information(
     idxs_z: tuple[int, ...],
     k: int,
     data: NDArray[np.floating],
-    p: float = np.inf,
 ) -> tuple[NDArray[np.floating], float]:
     """
     Computes the conditional mutual information I(X;Y|Z) using the KSG algorithm 1
@@ -329,13 +391,13 @@ def conditional_mutual_information(
     ptw: NDArray[np.floating] = np.full((1, N), psi_k)
 
     distances: NDArray[np.floating]
-    _, distances, _ = build_tree_and_get_distances(data=data[idxs_joint, :], k=k, p=p)
+    _, distances, _ = build_tree_and_get_distances(data=data[idxs_joint, :], k=k)
 
     counter: int = 0
     for idxs in (idxs_z, idxs_xz, idxs_yz):
-        tree, _, _ = build_tree_and_get_distances(data[idxs, :], k=k, p=p)
+        tree, _, _ = build_tree_and_get_distances(data[idxs, :], k=k)
         counts: NDArray[np.integer] = get_counts_from_tree(
-            tree, data[idxs, :], distances[:, -1], p=p
+            tree, data[idxs, :], distances[:, -1]
         )
 
         if counter == 0:
@@ -351,7 +413,6 @@ def kullback_leibler_divergence(
     posterior_data: NDArray[np.floating],
     prior_data: NDArray[np.floating],
     k: int,
-    p: float = np.inf,
 ) -> tuple[NDArray[np.floating], float]:
     """
     Computes the Kullback-Leibler divergence of two distributions based on point 
@@ -365,9 +426,6 @@ def kullback_leibler_divergence(
         Numpy array of shape (n_variables, n_samples)
     k : int
         Number of nearest neighbors
-    p : float
-        Which Minkowski p-norm to use.
-        The default is np.inf (the Chebyshev distance)
 
     Returns
     -------
@@ -398,8 +456,8 @@ def kullback_leibler_divergence(
     n, d = P.shape
     m, _ = Q.shape
 
-    dists_within, _ = cKDTree(P).query(P, k=k + 1, p=p)
-    dists_between, _ = cKDTree(Q).query(P, k=k, p=p)
+    dists_within, _ = cKDTree(P).query(P, k=k + 1, p=np.inf)
+    dists_between, _ = cKDTree(Q).query(P, k=k, p=np.inf)
 
     rho: NDArray[np.floating] = dists_within.reshape(P.shape[0], k + 1)[:, -1]
     nu: NDArray[np.floating] = dists_between.reshape(P.shape[0], k)[:, -1]
