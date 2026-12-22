@@ -67,9 +67,12 @@ estimator family. A checkmark (✓) indicates the measure is available, and can 
 imported directly from that estimator's module (e.g.
 ``from syntropy.neural import o_information``).
 
-Sample entropy approximates the entropy rate of a time series, but it is a
-measure of complexity rather than an estimator of an information rate, so it is
-listed separately.
+Every family with time-series functions can estimate the entropy rate: discrete
+data with Lempel-Ziv complexity, Gaussian processes with spectral estimators, and
+KNN with sample entropy. Sample entropy estimates the entropy rate at the
+resolution set by its tolerance ``r``, so its value depends on ``r`` and the
+embedding dimension ``m``. Rates of mutual information and of higher-order
+measures are available only for discrete and Gaussian data.
 
 .. csv-table:: Available measures by estimator
    :header: "Measure", "Discrete", "Gaussian", "KNN", "Neural", "Mixed"
@@ -90,8 +93,8 @@ listed separately.
    "Partial entropy decomposition", "✓", "✓", "", "", ""
    "Generalized information decomposition", "✓", "✓", "", "", ""
    "Integrated (Φ) information decomposition", "✓", "✓", "", "", ""
-   "Information rates", "✓", "✓", "", "", ""
-   "Sample entropy", "", "", "✓", "", ""
+   "Entropy rate", "✓", "✓", "✓", "", ""
+   "Mutual information and higher-order rates", "✓", "✓", "", "", ""
    "Connected information", "✓", "", "", "", ""
    "α-synergy decomposition", "✓", "", "", "", ""
    "I_dep decomposition", "", "✓", "", "", ""

@@ -174,8 +174,8 @@ ptw, mi = mutual_information(
 | Partial Entropy Decomp. | x | x | | |
 | Generalized Info. Decomp. | x | x | | |
 | Integrated ($\Phi$) Info. Decomp. | x | x | | |
-| Information Rates | x | x | | |
-| Sample Entropy | | | x | |
+| Entropy Rate | x | x | x | |
+| MI and Higher-Order Rates | x | x | | |
 | Connected Information | x | | | |
 | $\alpha$-Synergy Decomp. | x | | | |
 | I_dep Decomp. | | x | | |

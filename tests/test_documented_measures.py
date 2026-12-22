@@ -56,11 +56,15 @@ MEASURES = [
         ["integrated_information_decomposition"],
     ),
     (
-        "Information Rates",
-        "Information rates",
+        "Entropy Rate",
+        "Entropy rate",
+        ["lempel_ziv_complexity", "differential_entropy_rate", "sample_entropy"],
+    ),
+    (
+        "MI and Higher-Order Rates",
+        "Mutual information and higher-order rates",
         ["lempel_ziv_mutual_information", "mutual_information_rate"],
     ),
-    ("Sample Entropy", "Sample entropy", ["sample_entropy"]),
     ("Connected Information", "Connected information", ["connected_information"]),
     (
         r"$\alpha$-Synergy Decomp.",
