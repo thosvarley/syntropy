@@ -78,15 +78,15 @@ print(f"Gaussian MI: {mi_gaussian:.4} nat\nKraskov MI: {mi_kraskov:.4} nat")
 Many packages for information-theoretic analysis exist, but most focus on a single type of data or family of analyses. 
 DIT [@james_dit_2018] is a comprehensive library for discrete information theory, including many information decompositions; JIDT [@lizier_jidt_2014] and IDTxl [@wollstadt_idtxl_2019] focus on information dynamics and time series analysis; and HOI [@neri_hoi_2024] and gpid [@venkatesh_gaussian_2023] provide higher-order measures and information decompositions for continuous data. 
 
-Syntropy brings these families of analysis together in one library, with the same function names and similar arguments across estimators. 
+Syntropy brings these families of analysis together in one library, with the same function names and consistent functional structure across estimators. 
 In particular, the PID, PED, GID, and integrated information decomposition are all available for both discrete and Gaussian random variables, so that the same analysis can be applied to different types of data. 
 Syntropy also includes spectral estimators of information rates for Gaussian processes, and Lempel-Ziv estimators for discrete dynamic processes. 
  
 # AI usage disclosure
-Generative AI tools were used in the development of Syntropy: several versions of Anthropic's Claude Opus, and Claude Fable, as they were released. The exact versions used before the final revision were not recorded; the final revision used Claude Opus 5.5 in Claude Code, with Claude Haiku 5.5 for some web lookups. 
-The design of the package and its core code are the author's own work. AI was used to debug the code and check its correctness, to write tests and documentation, and to configure continuous integration. 
-In the final revision, AI was also used to write small additions that build on the existing code (the neural dual total correlation, S-information, and O-information, and the KNN conditional entropy), to fix bugs in existing functions and examples, to draft changes to the Statement of need and this disclosure, and to correct errors in the rest of the text. 
-The author made all of the main design decisions, and reviewed, edited, and validated all AI-generated content. 
+Generative AI tools were used in the development of Syntropy; primarily various versions of Anthropic's Claude Opus, and Claude Fable, as they were released (The exact versions used before the final revision were not recorded).  
+The design of the package and its core code are the author's own work. AI was used to debug code, check for correctness, to write tests and documentation, and to configure continuous integration. 
+In the final revision, AI was also used to write small additions that build on the existing code, to fix bugs in existing functions and examples, and to proof-read and suggest edits to the final paper. 
+The author made all of the main design decisions, as well as reviewing, editing, and validating all AI-generated content. 
 
 # Acknowledgments 
 This work was supported by the Cold Regions Research and Engineering Laboratory, under contract number W913E524C0012. TFV would also like to thank Dr. Olaf Sporns and Dr. Maria Pope for extensive support and discussion about all things information theory over many years, and Dr. Josh Bongard for support while finalizing this package. 
